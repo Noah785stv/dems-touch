@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="max-w-3xl mx-auto py-20 px-6 animate-fade-in">
+    
+    <h1 class="text-5xl md:text-7xl font-light text-white mb-12 tracking-tight">
+        L'Art de <br>
+        <span class="font-bold text-zinc-500">l'Invisible.</span>
+    </h1>
+
+    <div class="mb-16 border-l border-zinc-800 pl-8 space-y-6">
+        <h2 class="text-xl text-white font-medium uppercase tracking-widest">01. La Vision</h2>
+        <p class="text-zinc-400 text-lg leading-relaxed font-light">
+            La retouche n'est pas là pour mentir, mais pour traduire une intention. 
+            Trop souvent, elle dénature, lisse à l'excès et efface l'humanité d'un cliché.
+            <br><br>
+            Chez <strong>DEMS.TOUCH</strong>, nous croyons à la "retouche invisible". 
+            Celle qui ne se voit pas, mais qui se ressent. Nous nettoyons les distractions pour ne garder 
+            que l'essentiel : l'émotion, la texture, la lumière.
+        </p>
+    </div>
+
+    <div class="mb-16 border-l border-zinc-800 pl-8 space-y-6">
+        <h2 class="text-xl text-white font-medium uppercase tracking-widest">02. L'Exigence</h2>
+        <p class="text-zinc-400 text-lg leading-relaxed font-light">
+            Chaque image est traitée comme une œuvre unique. Pas de presets automatiques, 
+            pas de filtres génériques. Nous travaillons au pixel près.
+            <br><br>
+            De la colorimétrie chirurgicale au nettoyage de peau haute fréquence, 
+            nos techniques sont issues des standards de l'industrie du luxe et de la mode.
+        </p>
+    </div>
+
+    <div class="mt-24 text-center">
+        <p class="text-2xl italic text-white font-light">
+            "La perfection est une somme de détails, <br>et la perfection n'est pas un détail."
+        </p>
+        <div class="w-12 h-px bg-zinc-700 mx-auto mt-8"></div>
+    </div>
+
+    <div class="mt-20 text-center">
+        <a href="{% url 'contact' %}" class="inline-block border border-white text-white px-8 py-4 rounded hover:bg-white hover:text-black transition uppercase tracking-widest text-sm">
+            Démarrer une collaboration
+        </a>
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,271 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+
+    <section id="hero-section" class="relative w-full h-[85vh] flex items-center justify-center overflow-hidden mb-24 bg-zinc-950 border-b border-zinc-800 cursor-none">
+
+        <div class="absolute inset-0 z-0">
+            <img src="{% static 'img/image-hero-banner-dark.jpg' %}" 
+                class="w-full h-full object-cover opacity-10 grayscale blur-sm scale-105 transition-transform duration-[2000ms]">
+        </div>
+
+        <div id="spotlight-layer" class="absolute inset-0 z-10 pointer-events-none opacity-0 transition-opacity duration-500 ease-out will-change-[mask-image]">
+            <img src="{% static 'img/image-hero-banner-light.jpg' %}" 
+                class="w-full h-full object-cover scale-105">
+        </div>
+
+        <div class="absolute inset-0 z-20 pointer-events-none bg-[linear-gradient(rgba(255,255,255,0.02)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.02)_1px,transparent_1px)] bg-[size:60px_60px]"></div>
+
+        <div class="relative z-30 text-center px-4 max-w-4xl select-none mix-blend-screen pointer-events-none">
+            <h1 class="text-6xl md:text-9xl font-black text-white tracking-tighter mb-4 uppercase drop-shadow-2xl">
+                Révéler<br>
+                <span class="font-thin text-zinc-500">L'Invisible</span>
+            </h1>
+            <p class="text-lg text-zinc-400 font-light tracking-widest uppercase opacity-80">
+                Prestation de retouche Photo<br>Pour donner vie à vos idées.
+            </p>
+        </div>
+
+        <div id="custom-cursor" class="fixed w-4 h-4 bg-white rounded-full pointer-events-none z-50 mix-blend-difference transform -translate-x-1/2 -translate-y-1/2 transition-opacity duration-300 opacity-0"></div>
+
+    </section>
+
+
+    <div class="relative w-full max-w-6xl mx-auto mb-32 h-[80vh] flex flex-col justify-center">
+
+        <div class="absolute top-0 left-0 w-full z-20 flex justify-between items-end px-4 border-b border-zinc-800 pb-4">
+            <div>
+                <span class="text-xs text-zinc-500 uppercase tracking-widest block mb-1">Sélection du studio</span>
+                <h2 id="carousel-title" class="text-3xl text-white font-light transition-all duration-500">
+                    Chargement...
+                </h2>
+            </div>
+            <a href="{% url 'all_projects' %}" class="text-xs text-white border border-zinc-700 px-4 py-2 rounded hover:bg-white hover:text-black transition uppercase tracking-widest">
+                Voir tout le catalogue
+            </a>
+        </div>
+
+        <div class="relative w-full h-[60vh] mt-20 group">
+            
+            {% for project in projects %}
+            <div class="carousel-slide absolute inset-0 transition-all duration-700 ease-in-out transform
+                        {% if forloop.first %} opacity-100 scale-100 z-10 {% else %} opacity-0 scale-95 z-0 pointer-events-none {% endif %}"
+                data-index="{{ forloop.counter0 }}"
+                data-title="{{ project.title }}">
+                
+                <div class="relative w-full h-full overflow-hidden rounded shadow-2xl border border-zinc-800 bg-black">
+                    <img src="{{ project.image_after.url }}" class="w-full h-full object-cover">
+                    <div id="before-{{ project.id }}" class="absolute inset-0 overflow-hidden border-r border-white/50 w-1/2">
+                        <img src="{{ project.image_before.url }}" class="absolute top-0 left-0 w-full h-full object-cover max-w-none">
+                    </div>
+                    <input type="range" min="0" max="100" value="50" 
+                        oninput="updateSlider(this, 'before-{{ project.id }}', 'line-{{ project.id }}')"
+                        class="absolute inset-0 w-full h-full opacity-0 cursor-ew-resize z-30">
+                    <div id="line-{{ project.id }}" class="absolute top-0 bottom-0 w-px bg-white/50 z-20 pointer-events-none left-1/2">
+                        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-8 h-8 bg-white/10 backdrop-blur-md border border-white/30 rounded-full flex items-center justify-center shadow-lg">
+                            <div class="w-1 h-4 border-l border-r border-white/80 h-3 mx-auto"></div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+            {% empty %}
+            <div class="absolute inset-0 flex items-center justify-center text-zinc-600 border border-zinc-800 border-dashed rounded">
+                <p>Aucun projet à la une pour le moment.</p>
+            </div>
+            {% endfor %}
+
+        </div>
+
+        <div class="absolute bottom-0 left-0 w-full flex items-center justify-center space-x-6 z-30">
+            {% for project in projects %}
+            <button onclick="goToSlide({{ forloop.counter0 }})" 
+                    class="nav-dot group flex flex-col items-center focus:outline-none w-12"
+                    data-index="{{ forloop.counter0 }}">
+                <span class="text-[10px] text-zinc-600 font-mono mb-2 group-hover:text-white transition-colors">0{{ forloop.counter }}</span>
+                <div class="w-full h-[2px] bg-zinc-800 relative overflow-hidden">
+                    <div class="progress-fill absolute top-0 left-0 h-full bg-white w-0 transition-all duration-500"></div>
+                </div>
+            </button>
+            {% endfor %}
+        </div>
+
+    </div>
+
+    <section class="w-full max-w-6xl mx-auto px-6 mb-32 pt-20 border-t border-zinc-900">
+    
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-12">
+            
+            <div class="space-y-6 group p-6 rounded-2xl hover:bg-zinc-900/30 transition duration-500 border border-transparent hover:border-zinc-800">
+                <div class="w-14 h-14 bg-zinc-950 rounded-xl flex items-center justify-center border border-zinc-800 group-hover:border-white/50 group-hover:shadow-[0_0_15px_rgba(255,255,255,0.1)] transition duration-500">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-zinc-400 group-hover:text-white transition duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.384-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
+                    </svg>
+                </div>
+                <div>
+                    <h3 class="text-xl text-white font-light mb-3 group-hover:tracking-wide transition-all">Retouche Beauté</h3>
+                    <p class="text-zinc-500 text-sm leading-relaxed font-light">
+                        Nettoyage de peau haut de gamme (Frequency Separation), Dodge & Burn chirurgical. 
+                        Nous préservons le grain pour un rendu naturel et luxueux.
+                    </p>
+                </div>
+            </div>
+
+            <div class="space-y-6 group p-6 rounded-2xl hover:bg-zinc-900/30 transition duration-500 border border-transparent hover:border-zinc-800">
+                <div class="w-14 h-14 bg-zinc-950 rounded-xl flex items-center justify-center border border-zinc-800 group-hover:border-white/50 group-hover:shadow-[0_0_15px_rgba(255,255,255,0.1)] transition duration-500">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-zinc-400 group-hover:text-white transition duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+                    </svg>
+                </div>
+                <div>
+                    <h3 class="text-xl text-white font-light mb-3 group-hover:tracking-wide transition-all">E-commerce & Packshot</h3>
+                    <p class="text-zinc-500 text-sm leading-relaxed font-light">
+                        Détourage complexe, colorimétrie fidèle et création d'ombres portées réalistes. 
+                        Vos produits méritent d'être les stars de votre boutique.
+                    </p>
+                </div>
+            </div>
+
+            <div class="space-y-6 group p-6 rounded-2xl hover:bg-zinc-900/30 transition duration-500 border border-transparent hover:border-zinc-800">
+                <div class="w-14 h-14 bg-zinc-950 rounded-xl flex items-center justify-center border border-zinc-800 group-hover:border-white/50 group-hover:shadow-[0_0_15px_rgba(255,255,255,0.1)] transition duration-500">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-zinc-400 group-hover:text-white transition duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                    </svg>
+                </div>
+                <div>
+                    <h3 class="text-xl text-white font-light mb-3 group-hover:tracking-wide transition-all">Direction Artistique</h3>
+                    <p class="text-zinc-500 text-sm leading-relaxed font-light">
+                        Color Grading cinéma, photomontage et création d'ambiance. 
+                        Nous définissons ensemble l'identité visuelle unique de votre projet.
+                    </p>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="mt-32 text-center border-t border-zinc-900 pt-20 animate-fade-in-up">
+            <h2 class="text-3xl md:text-5xl font-thin text-white mb-8">
+                Prêt à sublimer <span class="text-zinc-500 font-serif italic">l'existant ?</span>
+            </h2>
+            <p class="text-zinc-400 mb-10 max-w-xl mx-auto font-light">
+                Discutons de votre prochain projet. Devis gratuit et réponse sous 24h.
+            </p>
+            
+            <a href="{% url 'contact' %}" class="group relative inline-flex items-center justify-center px-8 py-4 overflow-hidden rounded-full bg-white text-black transition duration-300 hover:w-64 hover:bg-zinc-200 shadow-2xl">
+                <span class="absolute inset-0 flex items-center justify-center w-full h-full text-white duration-300 -translate-x-full bg-black group-hover:translate-x-0 ease">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                </span>
+                <span class="absolute flex items-center justify-center w-full h-full text-black transition-all duration-300 transform group-hover:translate-x-full ease font-medium tracking-widest uppercase text-sm">
+                    Démarrer un projet
+                </span>
+                <span class="relative invisible">Démarrer un projet</span>
+            </a>
+        </div>
+
+        <div class="mt-24 text-center">
+            <p class="text-zinc-800 text-[10px] uppercase tracking-[0.3em]">
+                DEMS.TOUCH • Studio Paris & Remote
+            </p>
+        </div>
+
+    </section>
+
+    <script>
+        /* ---------------------------------------------------------
+           PARTIE 1 : LOGIQUE DU SLIDER AVANT/APRÈS
+        --------------------------------------------------------- */
+        function updateSlider(slider, beforeId, lineId) {
+            const beforeImage = document.getElementById(beforeId);
+            const line = document.getElementById(lineId);
+
+            if (beforeImage && line) {
+                beforeImage.style.width = slider.value + '%';
+                line.style.left = slider.value + '%';
+            }
+        }
+
+        /* ---------------------------------------------------------
+           PARTIE 2 : LOGIQUE DE LA HERO BANNER (SPOTLIGHT)
+        --------------------------------------------------------- */
+        const section = document.getElementById('hero-section');
+        const spotlight = document.getElementById('spotlight-layer');
+        const cursor = document.getElementById('custom-cursor');
+
+        if (section && spotlight && cursor) {
+            
+            const spotSize = 400; // Taille du cercle
+
+            function moveSpotlight(e) {
+                const rect = section.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+
+                const maskValue = `radial-gradient(circle ${spotSize}px at ${x}px ${y}px, black 10%, transparent 60%)`;
+                
+                spotlight.style.webkitMaskImage = maskValue;
+                spotlight.style.maskImage = maskValue;
+
+                cursor.style.left = e.clientX + 'px';
+                cursor.style.top = e.clientY + 'px';
+            }
+
+            section.addEventListener('mousemove', (e) => {
+                spotlight.style.opacity = '1';
+                cursor.style.opacity = '1';
+                requestAnimationFrame(() => moveSpotlight(e));
+            });
+
+            section.addEventListener('mouseleave', () => {
+                spotlight.style.opacity = '0';
+                cursor.style.opacity = '0';
+            });
+        }
+
+        /* ---------------------------------------------------------
+           PARTIE 3 : LOGIQUE DU CARROUSEL "CINEMATIC"
+        --------------------------------------------------------- */
+        let currentSlideIndex = 0;
+        const slides = document.querySelectorAll('.carousel-slide');
+        const titleElement = document.getElementById('carousel-title');
+        const navDots = document.querySelectorAll('.nav-dot');
+
+        function goToSlide(index) {
+            if (slides.length === 0) return; // Sécurité si pas de projets
+
+            // 1. Désactiver la slide actuelle
+            slides[currentSlideIndex].classList.remove('opacity-100', 'scale-100', 'z-10');
+            slides[currentSlideIndex].classList.add('opacity-0', 'scale-95', 'z-0', 'pointer-events-none');
+            
+            // Reset de la nav actuelle
+            if(navDots[currentSlideIndex]) {
+                navDots[currentSlideIndex].querySelector('.progress-fill').style.width = '0%';
+                navDots[currentSlideIndex].querySelector('span').classList.remove('text-white');
+            }
+
+            // 2. Activer la nouvelle slide
+            currentSlideIndex = index;
+            slides[currentSlideIndex].classList.remove('opacity-0', 'scale-95', 'z-0', 'pointer-events-none');
+            slides[currentSlideIndex].classList.add('opacity-100', 'scale-100', 'z-10');
+
+            // Mise à jour du titre
+            const newTitle = slides[currentSlideIndex].getAttribute('data-title');
+            titleElement.style.opacity = '0';
+            setTimeout(() => {
+                titleElement.innerText = newTitle;
+                titleElement.style.opacity = '1';
+            }, 250);
+
+            // Mise à jour de la nav
+            if(navDots[currentSlideIndex]) {
+                navDots[currentSlideIndex].querySelector('.progress-fill').style.width = '100%';
+                navDots[currentSlideIndex].querySelector('span').classList.add('text-white');
+            }
+        }
+
+        // Initialisation au chargement
+        if (slides.length > 0) {
+            goToSlide(0);
+        }
+    </script>
+
+{% endblock %}

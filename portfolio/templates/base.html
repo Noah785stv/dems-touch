@@ -1,0 +1,64 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr" class="h-full"> <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/x-icon" href="{% static 'img/dems-touch-favicon (1).ico' %}">
+    <title>DEMS.TOUCH</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        /* Initialisation des variables pour éviter un bug visuel au chargement */
+        :root {
+            --cursor-x: 50%;
+            --cursor-y: 50%;
+        }
+    </style>
+</head>
+
+<body class="bg-zinc-950 text-zinc-300 min-h-screen flex flex-col 
+             bg-[radial-gradient(600px_circle_at_var(--cursor-x)_var(--cursor-y),rgba(255,255,255,0.03),transparent_40%)]
+             bg-no-repeat bg-fixed">
+
+    <nav class="sticky top-0 z-50 bg-zinc-950/80 backdrop-blur-md border-b border-zinc-800/50">
+        <div class="max-w-6xl mx-auto px-6">
+            <div class="flex justify-between items-center py-5">
+                <a href="{% url 'home' %}" class="text-xl font-semibold text-white tracking-widest uppercase hover:text-zinc-400 transition">
+                    DEMS<span class="font-light text-zinc-500">.TOUCH</span>
+                </a>
+                <div class="hidden md:flex space-x-8 text-sm font-medium">
+                    <a href="{% url 'home' %}" class="text-white">Projets</a>
+                    <a href="{% url 'philosophie' %}" class="text-zinc-500 hover:text-white transition">Philosophie</a>
+                    <a href="{% url 'contact' %}" class="text-zinc-500 hover:text-white transition">Contact</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="flex-grow flex flex-col items-center">
+        {% block content %}
+        {% endblock %}
+    </main>
+
+    <footer class="border-t border-zinc-800/50 mt-auto py-12 bg-zinc-950 relative z-10">
+        <div class="max-w-6xl mx-auto px-6 flex flex-col md:flex-row justify-between items-center text-sm text-zinc-600">
+            <p>&copy; 2026 Noah. Portfolio de retouche.</p>
+            <div class="mt-4 md:mt-0 space-x-6">
+                <a href="#" class="hover:text-zinc-400 transition">Instagram</a>
+                <a href="#" class="hover:text-zinc-400 transition">LinkedIn</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // On écoute le mouvement de la souris sur toute la fenêtre
+        document.addEventListener('mousemove', (e) => {
+            // On met à jour les variables CSS 'root' avec la position X et Y de la souris
+            document.documentElement.style.setProperty('--cursor-x', e.clientX + 'px');
+            document.documentElement.style.setProperty('--cursor-y', e.clientY + 'px');
+        });
+    </script>
+
+</body>
+</html>

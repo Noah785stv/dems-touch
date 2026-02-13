@@ -1,0 +1,120 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="w-full max-w-4xl mt-12 mb-20">
+    <h1 class="text-4xl font-light text-white mb-8 text-center">Archives & Catalogue</h1>
+
+    <form method="get" class="flex flex-col md:flex-row gap-4 bg-zinc-900/50 p-6 rounded-xl border border-zinc-800 backdrop-blur-sm">
+        
+        <div class="flex-grow relative">
+            <input type="text" name="q" value="{{ search_query }}" 
+                   placeholder="Rechercher un projet (ex: Portrait, Studio...)" 
+                   class="w-full bg-black border border-zinc-700 text-white py-3 px-4 pl-10 rounded-lg focus:outline-none focus:border-white transition placeholder-zinc-600">
+            <svg class="w-5 h-5 text-zinc-500 absolute left-3 top-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+        </div>
+
+        <div class="relative min-w-[200px]">
+            <select name="order" onchange="this.form.submit()" 
+                    class="w-full bg-black border border-zinc-700 text-white py-3 px-4 rounded-lg focus:outline-none focus:border-white transition appearance-none cursor-pointer">
+                <option value="newest" {% if current_order == 'newest' %}selected{% endif %}>📅 Plus récents d'abord</option>
+                <option value="oldest" {% if current_order == 'oldest' %}selected{% endif %}>⏳ Plus anciens d'abord</option>
+            </select>
+            <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-white">
+                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+            </div>
+        </div>
+
+        <button type="submit" class="bg-white text-black font-bold py-3 px-6 rounded-lg hover:bg-zinc-200 transition">
+            Filtrer
+        </button>
+
+        {% if search_query %}
+        <a href="{% url 'all_projects' %}" class="flex items-center justify-center px-4 text-zinc-500 hover:text-white transition" title="Effacer la recherche">
+            ✕
+        </a>
+        {% endif %}
+    </form>
+</div>
+
+<div class="w-full max-w-5xl flex flex-col items-center gap-24 mb-24">
+    
+    {% for project in projects %}
+    <div class="w-full animate-fade-in">
+        
+        <div class="flex items-end justify-between mb-4 border-b border-zinc-800 pb-2 px-2">
+            <h2 class="text-2xl font-medium text-white">{{ project.title }}</h2>
+            <span class="text-xs text-zinc-500 font-mono">{{ project.date_created|date:"d M Y" }}</span>
+        </div>
+        
+        <div class="relative aspect-video overflow-hidden bg-black shadow-2xl border border-zinc-800 group select-none rounded-lg">
+            
+            <img src="{{ project.image_after.url }}" class="w-full h-full object-cover">
+
+            <div id="before-p{{ project.id }}" class="absolute inset-0 overflow-hidden border-r border-white/50 w-1/2">
+                <img src="{{ project.image_before.url }}" class="absolute top-0 left-0 w-full h-full object-cover max-w-none">
+            </div>
+
+            <input type="range" min="0" max="100" value="50" 
+                oninput="updateSlider(this, 'before-p{{ project.id }}', 'line-p{{ project.id }}')"
+                class="absolute inset-0 w-full h-full opacity-0 cursor-ew-resize z-30">
+
+            <div id="line-p{{ project.id }}" class="absolute top-0 bottom-0 w-px bg-white/50 z-20 pointer-events-none left-1/2">
+                <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-8 h-8 bg-white/10 backdrop-blur-md border border-white/30 rounded-full flex items-center justify-center shadow-lg">
+                    <div class="w-1 h-4 border-l border-r border-white/80 h-3 mx-auto"></div>
+                </div>
+            </div>
+        </div>
+
+        {% if project.description %}
+        <p class="mt-4 text-zinc-400 font-light leading-relaxed text-sm px-2 max-w-2xl">
+            {{ project.description }}
+        </p>
+        {% endif %}
+
+    </div>
+    {% empty %}
+        <div class="text-center py-20">
+            <p class="text-zinc-500 text-xl">Aucun projet trouvé pour cette recherche.</p>
+            <a href="{% url 'all_projects' %}" class="text-white underline mt-4 block">Voir tout</a>
+        </div>
+    {% endfor %}
+
+</div>
+
+{% if projects.has_other_pages %}
+<div class="flex justify-center items-center space-x-4 mb-24 font-mono text-sm">
+    
+    {% if projects.has_previous %}
+        <a href="?page={{ projects.previous_page_number }}&q={{ search_query }}&order={{ current_order }}" 
+           class="px-4 py-2 border border-zinc-700 rounded hover:bg-white hover:text-black hover:border-white transition text-zinc-400">
+           ← Précédent
+        </a>
+    {% endif %}
+
+    <span class="text-zinc-500">
+        Page <span class="text-white">{{ projects.number }}</span> / {{ projects.paginator.num_pages }}
+    </span>
+
+    {% if projects.has_next %}
+        <a href="?page={{ projects.next_page_number }}&q={{ search_query }}&order={{ current_order }}" 
+           class="px-4 py-2 border border-zinc-700 rounded hover:bg-white hover:text-black hover:border-white transition text-zinc-400">
+           Suivant →
+        </a>
+    {% endif %}
+
+</div>
+{% endif %}
+
+<script>
+    function updateSlider(slider, beforeId, lineId) {
+        const beforeImage = document.getElementById(beforeId);
+        const line = document.getElementById(lineId);
+        if (beforeImage && line) {
+            beforeImage.style.width = slider.value + '%';
+            line.style.left = slider.value + '%';
+        }
+    }
+</script>
+
+{% endblock %}
