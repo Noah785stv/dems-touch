@@ -62,7 +62,7 @@ def create_admin_temp(request):
     # On vérifie si l'admin existe déjà pour éviter les erreurs
     if not User.objects.filter(username='admin').exists():
         # Change 'TonMotDePasse' par le mot de passe que tu veux !
-        User.objects.create_superuser('admin', 'admin@dems.com', 'TonMotDePasse123')
+        User.objects.create_superuser('chancelier-supreme', 'noah.mathey@gmail.com', '123caca-supreme78500')
         return HttpResponse("<h1>✅ Super Admin créé ! Tu peux aller te connecter sur /admin</h1>")
     else:
         return HttpResponse("<h1>L'admin existe déjà.</h1>")
