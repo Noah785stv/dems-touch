@@ -3,6 +3,8 @@ from .models import Project, Contact
 from .forms import ContactForm
 from django.core.paginator import Paginator
 from django.db.models import Q
+from django.http import HttpResponse
+from django.contrib.auth.models import User # Pour gérer les utilisateurs
 
 def home(request):
     # On récupère UNIQUEMENT les projets "À la une" (Featured) pour le carrousel
@@ -54,3 +56,13 @@ def all_projects(request):
 
 def philosophie(request):
     return render(request, 'philosophie.html')
+
+
+def create_admin_temp(request):
+    # On vérifie si l'admin existe déjà pour éviter les erreurs
+    if not User.objects.filter(username='admin').exists():
+        # Change 'TonMotDePasse' par le mot de passe que tu veux !
+        User.objects.create_superuser('admin', 'admin@dems.com', 'TonMotDePasse123')
+        return HttpResponse("<h1>✅ Super Admin créé ! Tu peux aller te connecter sur /admin</h1>")
+    else:
+        return HttpResponse("<h1>L'admin existe déjà.</h1>")

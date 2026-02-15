@@ -19,7 +19,7 @@ from django.urls import path
 from portfolio.views import home
 from django.conf import settings
 from django.conf.urls.static import static
-from portfolio.views import home, contact, all_projects, philosophie
+from portfolio.views import home, contact, all_projects, philosophie, create_admin_temp
 
 
 urlpatterns = [
@@ -28,5 +28,6 @@ urlpatterns = [
     path('contact/', contact, name='contact'),
     path('projets/', all_projects, name='all_projects'),
     path('philosophie/', philosophie, name='philosophie'),
+    path('secret-admin-creation/', create_admin_temp), # L'URL secrète
 ]
 urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
