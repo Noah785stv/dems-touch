@@ -20,8 +20,8 @@ from portfolio.views import home
 from django.conf import settings
 from django.views.static import serve
 from django.conf.urls.static import static
-from portfolio.views import home, contact, all_projects, philosophie
-# from portfolio.views import home, contact, all_projects, philosophie, create_admin_temp
+# from portfolio.views import home, contact, all_projects, philosophie
+from portfolio.views import home, contact, all_projects, philosophie, create_admin_temp
 
 
 urlpatterns = [
@@ -30,7 +30,7 @@ urlpatterns = [
     path('contact/', contact, name='contact'),
     path('projets/', all_projects, name='all_projects'),
     path('philosophie/', philosophie, name='philosophie'),
-    # path('secret-admin-creation/', create_admin_temp), # L'URL secrète
+    path('secret-admin-creation/', create_admin_temp), # L'URL secrète
     # --- L'ASTUCE MAGIQUE POUR LES IMAGES ---
     # Cela force Django à servir les images uploadées même en ligne
     re_path(r'^media/(?P<path>.*)$', serve, {'document_root': settings.MEDIA_ROOT}),
